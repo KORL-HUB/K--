@@ -1,0 +1,220 @@
+
+-- K® HUB | ONE FILE
+-- LocalScript for your own Roblox Studio experience
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local locations = {
+    {name = "CELL", pos = Vector3.new(45.607330322265625, 9.299997329711914, 23.864530563354492)},
+    {name = "SHOP", pos = Vector3.new(-36.59221649169922, 9.299997329711914, -11.778809547424316)},
+    {name = "POLICE ROOM", pos = Vector3.new(90.98802947998047, 9.299997329711914, -117.22967529296875)},
+    {name = "DRILL ROOM", pos = Vector3.new(-106.51923370361328, 9.299997329711914, 99.06945037841797)},
+    {name = "KITCHEN", pos = Vector3.new(-72.76232147216797, 9.299997329711914, -104.18042755126953)},
+    {name = "LIBRARY", pos = Vector3.new(26.92789077758789, 9.299997329711914, -92.88041687011719)},
+    {name = "YARD", pos = Vector3.new(111.25834655761719, 9.299997329711914, -56.833133697509766)},
+    {name = "DIG SITE", pos = Vector3.new(57.177207946777344, -4.700001239776611, 26.33807373046875)}
+}
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "KHub"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function makeDraggable(object, handle)
+    local UIS = game:GetService("UserInputService")
+    local dragging, dragStart, startPos
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = object.Position
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            object.Position = UDim2.new(
+                startPos.X.Scale, startPos.X.Offset + delta.X,
+                startPos.Y.Scale, startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+-- Floating K button
+local floating = Instance.new("TextButton")
+floating.Name = "FloatingK"
+floating.Size = UDim2.fromOffset(58, 58)
+floating.Position = UDim2.new(0, 20, 0.45, 0)
+floating.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+floating.Text = "K"
+floating.TextColor3 = Color3.fromRGB(230, 40, 50)
+floating.TextSize = 28
+floating.Font = Enum.Font.GothamBold
+floating.Parent = gui
+Instance.new("UICorner", floating).CornerRadius = UDim.new(1, 0)
+
+local floatingStroke = Instance.new("UIStroke", floating)
+floatingStroke.Color = Color3.fromRGB(180, 35, 45)
+floatingStroke.Thickness = 2
+
+makeDraggable(floating, floating)
+
+-- Main window
+local main = Instance.new("Frame")
+main.Name = "MainWindow"
+main.Size = UDim2.fromOffset(360, 330)
+main.Position = UDim2.new(0.5, -180, 0.5, -165)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+main.Visible = false
+main.Parent = gui
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = Color3.fromRGB(65, 65, 72)
+stroke.Thickness = 1.5
+
+-- Header
+local header = Instance.new("TextLabel")
+header.Size = UDim2.new(1, -50, 0, 45)
+header.Position = UDim2.fromOffset(14, 0)
+header.BackgroundTransparency = 1
+header.Text = "K® HUB"
+header.TextColor3 = Color3.fromRGB(240, 240, 240)
+header.TextSize = 20
+header.Font = Enum.Font.GothamBold
+header.TextXAlignment = Enum.TextXAlignment.Left
+header.Parent = main
+
+makeDraggable(main, header)
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(34, 34)
+close.Position = UDim2.new(1, -42, 0, 6)
+close.BackgroundColor3 = Color3.fromRGB(120, 30, 38)
+close.Text = "X"
+close.TextColor3 = Color3.new(1, 1, 1)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 14
+close.Parent = main
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+
+close.MouseButton1Click:Connect(function()
+    main.Visible = false
+end)
+
+floating.MouseButton1Click:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+-- Tabs
+local tabs = Instance.new("Frame")
+tabs.Size = UDim2.new(1, -20, 0, 38)
+tabs.Position = UDim2.fromOffset(10, 48)
+tabs.BackgroundTransparency = 1
+tabs.Parent = main
+
+local tabLayout = Instance.new("UIListLayout", tabs)
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.Padding = UDim.new(0, 6)
+
+local content = Instance.new("ScrollingFrame")
+content.Size = UDim2.new(1, -20, 1, -100)
+content.Position = UDim2.fromOffset(10, 92)
+content.BackgroundColor3 = Color3.fromRGB(27, 27, 32)
+content.BorderSizePixel = 0
+content.ScrollBarThickness = 4
+content.CanvasSize = UDim2.new()
+content.Parent = main
+Instance.new("UICorner", content).CornerRadius = UDim.new(0, 8)
+
+local layout = Instance.new("UIListLayout", content)
+layout.Padding = UDim.new(0, 7)
+
+local padding = Instance.new("UIPadding", content)
+padding.PaddingTop = UDim.new(0, 8)
+padding.PaddingLeft = UDim.new(0, 8)
+padding.PaddingRight = UDim.new(0, 8)
+
+local function clearContent()
+    for _, child in ipairs(content:GetChildren()) do
+        if child:IsA("GuiObject") and child ~= layout and child ~= padding then
+            child:Destroy()
+        end
+    end
+end
+
+local function makeButton(name, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -4, 0, 38)
+    button.BackgroundColor3 = Color3.fromRGB(42, 42, 49)
+    button.Text = name
+    button.TextColor3 = Color3.fromRGB(240, 240, 240)
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamSemibold
+    button.Parent = content
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+
+    button.MouseButton1Click:Connect(callback)
+end
+
+local function showMain()
+    clearContent()
+    makeButton("K® HUB", function() end)
+    makeButton("Welcome", function() end)
+end
+
+local function showTeleport()
+    clearContent()
+
+    for _, location in ipairs(locations) do
+        local destination = location.pos
+        makeButton("GO  •  " .. location.name, function()
+            local character = player.Character
+            if character then
+                character:PivotTo(CFrame.new(destination))
+            end
+        end)
+    end
+
+    task.wait()
+    content.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 16)
+end
+
+local function showPlayer()
+    clearContent()
+    makeButton("PLAYER", function() end)
+    makeButton("Player controls can be added for your own game.", function() end)
+end
+
+local function makeTab(name, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.fromOffset(105, 34)
+    button.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+    button.Text = name
+    button.TextColor3 = Color3.fromRGB(235, 235, 235)
+    button.TextSize = 12
+    button.Font = Enum.Font.GothamBold
+    button.Parent = tabs
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+
+    button.MouseButton1Click:Connect(callback)
+end
+
+makeTab("MAIN", showMain)
+makeTab("TELEPORT", showTeleport)
+makeTab("PLAYER", showPlayer)
+
+showMain()
