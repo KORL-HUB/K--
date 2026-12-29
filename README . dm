@@ -1,0 +1,285 @@
+
+-- K® HUB | VESPER EDITION
+-- ONE FILE | Roblox Studio LocalScript
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("KHub")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "KHub"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local locations = {
+    {name="CELL", pos=Vector3.new(45.607330322265625,9.299997329711914,23.864530563354492)},
+    {name="SHOP", pos=Vector3.new(-36.59221649169922,9.299997329711914,-11.778809547424316)},
+    {name="POLICE ROOM", pos=Vector3.new(90.98802947998047,9.299997329711914,-117.22967529296875)},
+    {name="DRILL ROOM", pos=Vector3.new(-106.51923370361328,9.299997329711914,99.06945037841797)},
+    {name="KITCHEN", pos=Vector3.new(-72.76232147216797,9.299997329711914,-104.18042755126953)},
+    {name="LIBRARY", pos=Vector3.new(26.92789077758789,9.299997329711914,-92.88041687011719)},
+    {name="YARD", pos=Vector3.new(111.25834655761719,9.299997329711914,-56.833133697509766)},
+    {name="DIG SITE", pos=Vector3.new(57.177207946777344,-4.700001239776611,26.33807373046875)}
+}
+
+local function makeDraggable(object, handle)
+    local dragging = false
+    local dragStart, startPosition
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPosition = object.Position
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            object.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+-- FLOATING BUTTON
+local floating = Instance.new("TextButton")
+floating.Name = "FloatingButton"
+floating.Size = UDim2.fromOffset(45,45)
+floating.Position = UDim2.new(0,20,0.45,0)
+floating.BackgroundColor3 = Color3.fromRGB(18,18,22)
+floating.Text = "💔"
+floating.TextColor3 = Color3.fromRGB(255,255,255)
+floating.TextSize = 24
+floating.Font = Enum.Font.GothamBold
+floating.Parent = gui
+Instance.new("UICorner",floating).CornerRadius = UDim.new(1,0)
+
+local floatingStroke = Instance.new("UIStroke")
+floatingStroke.Color = Color3.fromRGB(180,35,45)
+floatingStroke.Thickness = 2
+floatingStroke.Parent = floating
+
+makeDraggable(floating,floating)
+
+-- MAIN WINDOW
+local main = Instance.new("Frame")
+main.Name = "MainWindow"
+main.Size = UDim2.fromOffset(360,330)
+main.Position = UDim2.new(0.5,-180,0.5,-165)
+main.BackgroundColor3 = Color3.fromRGB(20,20,24)
+main.Visible = false
+main.Parent = gui
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
+
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(65,65,72)
+outline.Parent = main
+
+local header = Instance.new("TextLabel")
+header.Size = UDim2.new(1,-55,0,45)
+header.Position = UDim2.fromOffset(14,0)
+header.BackgroundTransparency = 1
+header.Text = "K® HUB"
+header.TextColor3 = Color3.fromRGB(240,240,240)
+header.TextSize = 20
+header.Font = Enum.Font.GothamBold
+header.TextXAlignment = Enum.TextXAlignment.Left
+header.Parent = main
+
+makeDraggable(main,header)
+
+local edition = Instance.new("TextLabel")
+edition.Size = UDim2.fromOffset(75,20)
+edition.Position = UDim2.new(1,-115,0,12)
+edition.BackgroundTransparency = 1
+edition.Text = "VESPER"
+edition.TextColor3 = Color3.fromRGB(190,50,60)
+edition.TextSize = 11
+edition.Font = Enum.Font.GothamBold
+edition.Parent = main
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(30,30)
+close.Position = UDim2.new(1,-38,0,7)
+close.BackgroundColor3 = Color3.fromRGB(120,30,38)
+close.Text = "×"
+close.TextColor3 = Color3.new(1,1,1)
+close.TextSize = 20
+close.Font = Enum.Font.GothamBold
+close.Parent = main
+Instance.new("UICorner",close).CornerRadius = UDim.new(0,7)
+
+close.Activated:Connect(function()
+    main.Visible = false
+end)
+
+floating.Activated:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+-- TAB BAR
+local tabs = Instance.new("Frame")
+tabs.Size = UDim2.new(1,-20,0,36)
+tabs.Position = UDim2.fromOffset(10,48)
+tabs.BackgroundTransparency = 1
+tabs.Parent = main
+
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.Padding = UDim.new(0,6)
+tabLayout.Parent = tabs
+
+-- CONTENT
+local content = Instance.new("ScrollingFrame")
+content.Size = UDim2.new(1,-20,1,-100)
+content.Position = UDim2.fromOffset(10,90)
+content.BackgroundColor3 = Color3.fromRGB(27,27,32)
+content.BorderSizePixel = 0
+content.ScrollBarThickness = 4
+content.CanvasSize = UDim2.new()
+content.Parent = main
+Instance.new("UICorner",content).CornerRadius = UDim.new(0,8)
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0,7)
+layout.Parent = content
+
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0,8)
+padding.PaddingLeft = UDim.new(0,8)
+padding.PaddingRight = UDim.new(0,8)
+padding.Parent = content
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    content.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+16)
+end)
+
+local function clearContent()
+    for _, item in ipairs(content:GetChildren()) do
+        if item:IsA("GuiObject") and item ~= layout and item ~= padding then
+            item:Destroy()
+        end
+    end
+end
+
+local function makeButton(label, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1,-4,0,38)
+    button.BackgroundColor3 = Color3.fromRGB(42,42,49)
+    button.Text = label
+    button.TextColor3 = Color3.fromRGB(240,240,240)
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamSemibold
+    button.Parent = content
+    Instance.new("UICorner",button).CornerRadius = UDim.new(0,7)
+    button.Activated:Connect(callback)
+    return button
+end
+
+local function makeSwitch(label)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1,-4,0,40)
+    row.BackgroundColor3 = Color3.fromRGB(42,42,49)
+    row.Parent = content
+    Instance.new("UICorner",row).CornerRadius = UDim.new(0,7)
+
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.new(0.7,0,1,0)
+    text.Position = UDim2.fromOffset(10,0)
+    text.BackgroundTransparency = 1
+    text.Text = label
+    text.TextColor3 = Color3.fromRGB(240,240,240)
+    text.TextSize = 12
+    text.Font = Enum.Font.GothamSemibold
+    text.TextXAlignment = Enum.TextXAlignment.Left
+    text.Parent = row
+
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.fromOffset(42,22)
+    toggle.Position = UDim2.new(1,-52,0.5,-11)
+    toggle.BackgroundColor3 = Color3.fromRGB(65,65,75)
+    toggle.Text = "OFF"
+    toggle.TextColor3 = Color3.new(1,1,1)
+    toggle.TextSize = 9
+    toggle.Font = Enum.Font.GothamBold
+    toggle.Parent = row
+    Instance.new("UICorner",toggle).CornerRadius = UDim.new(1,0)
+
+    local enabled = false
+    toggle.Activated:Connect(function()
+        enabled = not enabled
+        toggle.Text = enabled and "ON" or "OFF"
+        toggle.BackgroundColor3 = enabled
+            and Color3.fromRGB(150,35,45)
+            or Color3.fromRGB(65,65,75)
+    end)
+end
+
+local function showMain()
+    clearContent()
+    makeSwitch("ONETAP")
+    makeSwitch("ESP PLAYER")
+    makeSwitch("ESP CASH")
+end
+
+local function showTeleport()
+    clearContent()
+
+    for _, entry in ipairs(locations) do
+        local locationName = entry.name
+        local destination = entry.pos
+
+        makeButton("GO  •  "..locationName,function()
+            -- UI-only location selection.
+            -- Connect this to your own game's authorized server teleport system.
+            print("GO requested:",locationName,destination)
+        end)
+    end
+end
+
+local function showPlayer()
+    clearContent()
+    makeSwitch("FLY")
+    makeSwitch("SPEED 50")
+    makeSwitch("NOCLIP")
+    makeSwitch("UNLI JUMP")
+end
+
+local function makeTab(name, callback)
+    local tab = Instance.new("TextButton")
+    tab.Size = UDim2.fromOffset(105,34)
+    tab.BackgroundColor3 = Color3.fromRGB(45,45,52)
+    tab.Text = name
+    tab.TextColor3 = Color3.fromRGB(235,235,235)
+    tab.TextSize = 12
+    tab.Font = Enum.Font.GothamBold
+    tab.Parent = tabs
+    Instance.new("UICorner",tab).CornerRadius = UDim.new(0,7)
+    tab.Activated:Connect(callback)
+end
+
+makeTab("MAIN",showMain)
+makeTab("TELEPORT",showTeleport)
+makeTab("PLAYER",showPlayer)
+
+showMain()
